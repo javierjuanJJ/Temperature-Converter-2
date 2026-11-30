@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type FormEvent } from "react"
 import { Thermometer, ThermometerSnowflake, ThermometerSun } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -14,28 +14,24 @@ import {
 type Unit = "celsius" | "fahrenheit" | "kelvin"
 type TempTone = "cold" | "mild" | "hot"
 
+type ConversionResult = {
+  input: string
+  from: Unit
+  to: Unit
+  formatted: string
+  tone: TempTone
+}
+
 const unitLabels: Record<Unit, string> = {
   celsius: "Celsius",
   fahrenheit: "Fahrenheit",
   kelvin: "Kelvin",
 }
 
-const toneStyles: Record<TempTone, { container: string; Icon: typeof Thermometer }> = {
-  cold: {
-    container:
-      "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300",
-    Icon: ThermometerSnowflake,
-  },
-  mild: {
-    container:
-      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300",
-    Icon: Thermometer,
-  },
-  hot: {
-    container:
-      "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-900 dark:bg-orange-950/60 dark:text-orange-300",
-    Icon: ThermometerSun,
-  },
+const toneIcons: Record<TempTone, typeof Thermometer> = {
+  cold: ThermometerSnowflake,
+  mild: Thermometer,
+  hot: ThermometerSun,
 }
 
 function toCelsius(value: number, from: Unit): number {
@@ -64,35 +60,60 @@ function convertTemperature(value: number, from: Unit, to: Unit): number {
   }
 }
 
+function joinWithAnd(items: string[]): string {
+  if (items.length === 0) return ""
+  if (items.length === 1) return items[0]
+  if (items.length === 2) return `${items[0]} and ${items[1]}`
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`
+}
+
+function getValidationMessage(value: string, from: Unit | ""): string | null {
+  if (value === "") return null
+
+  const parsed = Number(value)
+  if (!Number.isFinite(parsed)) return "Enter a valid number."
+  if (from === "kelvin" && parsed < 0) return "Kelvin cannot be below absolute zero (0 K)."
+
+  return null
+}
+
 export function TemperatureConverter() {
   const [temperature, setTemperature] = useState("")
   const [fromUnit, setFromUnit] = useState<Unit | "">("")
   const [toUnit, setToUnit] = useState<Unit | "">("")
-  const [result, setResult] = useState<string | null>(null)
-  const [tone, setTone] = useState<TempTone | null>(null)
+  const [result, setResult] = useState<ConversionResult | null>(null)
 
-  const isConvertEnabled = temperature !== "" && fromUnit !== "" && toUnit !== ""
+  const validationMessage = getValidationMessage(temperature, fromUnit)
+  const isConvertEnabled =
+    temperature !== "" && fromUnit !== "" && toUnit !== "" && !validationMessage
 
-  const handleConvert = () => {
-    if (!isConvertEnabled) return
+  const missingFields = [
+    temperature === "" ? "a value" : null,
+    fromUnit === "" ? "a source unit" : null,
+    toUnit === "" ? "a target unit" : null,
+  ].filter((field): field is string => field !== null)
 
-    const tempValue = parseFloat(temperature)
-    if (isNaN(tempValue)) return
+  const statusMessage = missingFields.length
+    ? `To convert, add ${joinWithAnd(missingFields)}.`
+    : "Ready to convert — press Enter or Convert."
 
-    const celsius = toCelsius(tempValue, fromUnit as Unit)
-    const converted = convertTemperature(tempValue, fromUnit as Unit, toUnit as Unit)
+  const clearResult = () => setResult(null)
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (temperature === "" || fromUnit === "" || toUnit === "" || validationMessage) return
+
+    const value = Number(temperature)
+    const celsius = toCelsius(value, fromUnit)
+    const converted = convertTemperature(value, fromUnit, toUnit)
     const formatted = Number.isInteger(converted) ? converted.toString() : converted.toFixed(1)
 
-    const nextTone: TempTone = celsius < 10 ? "cold" : celsius <= 25 ? "mild" : "hot"
+    const tone: TempTone = celsius < 10 ? "cold" : celsius <= 25 ? "mild" : "hot"
 
-    setTone(nextTone)
-    setResult(
-      `${temperature} ${unitLabels[fromUnit as Unit]} = ${formatted} ${unitLabels[toUnit as Unit]}`
-    )
+    setResult({ input: temperature, from: fromUnit, to: toUnit, formatted, tone })
   }
 
-  const activeTone = result ? tone : null
-  const ActiveIcon = activeTone ? toneStyles[activeTone].Icon : null
+  const ResultIcon = result ? toneIcons[result.tone] : null
 
   return (
     <Card className="w-full max-w-2xl mx-auto border-primary/20 bg-gradient-to-br from-primary/5 via-card to-accent/30 shadow-md">
@@ -100,7 +121,7 @@ export function TemperatureConverter() {
         <CardTitle
           role="heading"
           aria-level={1}
-          className="text-3xl font-normal text-primary"
+          className="text-2xl font-normal text-primary sm:text-3xl"
         >
           Temperature Converter
         </CardTitle>
@@ -108,78 +129,126 @@ export function TemperatureConverter() {
           Enter the temperature, select units and submit
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="flex flex-wrap items-center gap-4">
-          <div>
-            <label htmlFor="temperature-value" className="sr-only">
-              Temperature value
-            </label>
-            <Input
-              id="temperature-value"
-              type="number"
-              placeholder="0.00"
-              value={temperature}
-              onChange={(e) => {
-                setTemperature(e.target.value)
-                setResult(null)
-              }}
-              className="w-32 text-center text-lg h-14 border-primary/30 bg-secondary/50 font-semibold shadow-inner transition-colors focus-visible:border-primary"
-            />
+      <CardContent>
+        <form onSubmit={handleSubmit} noValidate className="space-y-6">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="w-full sm:w-auto">
+              <label htmlFor="temperature-value" className="sr-only">
+                Temperature value
+              </label>
+              <Input
+                id="temperature-value"
+                type="number"
+                step="any"
+                placeholder="0.00"
+                value={temperature}
+                aria-invalid={Boolean(validationMessage)}
+                aria-describedby="convert-hint"
+                onChange={(e) => {
+                  setTemperature(e.target.value)
+                  clearResult()
+                }}
+                className="w-full text-center text-lg h-14 border-primary/30 bg-secondary/50 font-semibold shadow-inner transition-colors focus-visible:border-primary sm:w-32"
+              />
+            </div>
+
+            <div className="w-full sm:w-auto">
+              <label htmlFor="from-unit" className="sr-only">
+                From unit
+              </label>
+              <Select
+                value={fromUnit}
+                onValueChange={(value) => {
+                  setFromUnit(value as Unit)
+                  clearResult()
+                }}
+              >
+                <SelectTrigger
+                  id="from-unit"
+                  className="w-full h-14 text-lg border-primary/30 bg-secondary/50 font-medium shadow-sm transition-colors hover:bg-secondary sm:w-48"
+                >
+                  <SelectValue placeholder="From Unit" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="fahrenheit">Fahrenheit</SelectItem>
+                  <SelectItem value="celsius">Celsius</SelectItem>
+                  <SelectItem value="kelvin">Kelvin</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="w-full sm:w-auto">
+              <label htmlFor="to-unit" className="sr-only">
+                To unit
+              </label>
+              <Select
+                value={toUnit}
+                onValueChange={(value) => {
+                  setToUnit(value as Unit)
+                  clearResult()
+                }}
+              >
+                <SelectTrigger
+                  id="to-unit"
+                  className="w-full h-14 text-lg border-primary/30 bg-secondary/50 font-medium shadow-sm transition-colors hover:bg-secondary sm:w-48"
+                >
+                  <SelectValue placeholder="To Unit" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="fahrenheit">Fahrenheit</SelectItem>
+                  <SelectItem value="celsius">Celsius</SelectItem>
+                  <SelectItem value="kelvin">Kelvin</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={!isConvertEnabled}
+              aria-describedby="convert-hint"
+              className="w-full h-14 px-8 text-lg font-semibold shadow-md transition-all hover:shadow-lg hover:brightness-110 active:scale-[0.98] sm:w-auto"
+            >
+              Convert
+            </Button>
           </div>
 
-          <Select
-            value={fromUnit}
-            onValueChange={(value) => {
-              setFromUnit(value as Unit)
-              setResult(null)
-            }}
-          >
-            <SelectTrigger className="w-48 h-14 text-lg border-primary/30 bg-secondary/50 font-medium shadow-sm transition-colors hover:bg-secondary">
-              <SelectValue placeholder="From Unit" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="fahrenheit">Fahrenheit</SelectItem>
-              <SelectItem value="celsius">Celsius</SelectItem>
-              <SelectItem value="kelvin">Kelvin</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="space-y-3">
+            {validationMessage ? (
+              <p
+                id="convert-hint"
+                role="alert"
+                className="text-sm font-medium text-destructive dark:text-red-300"
+              >
+                {validationMessage}
+              </p>
+            ) : (
+              <p id="convert-hint" role="status" className="text-sm text-muted-foreground">
+                {statusMessage}
+              </p>
+            )}
 
-          <Select
-            value={toUnit}
-            onValueChange={(value) => {
-              setToUnit(value as Unit)
-              setResult(null)
-            }}
-          >
-            <SelectTrigger className="w-48 h-14 text-lg border-primary/30 bg-secondary/50 font-medium shadow-sm transition-colors hover:bg-secondary">
-              <SelectValue placeholder="To Unit" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="fahrenheit">Fahrenheit</SelectItem>
-              <SelectItem value="celsius">Celsius</SelectItem>
-              <SelectItem value="kelvin">Kelvin</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Button
-            onClick={handleConvert}
-            disabled={!isConvertEnabled}
-            className="h-14 px-8 text-lg font-semibold shadow-md transition-all hover:shadow-lg hover:brightness-110 active:scale-[0.98]"
-          >
-            Convert
-          </Button>
-        </div>
-
-        <div aria-live="polite" role="status" className="pt-4">
-          {result && activeTone && ActiveIcon && (
-            <div
-              className={`flex items-center gap-3 rounded-lg border px-4 py-3 ${toneStyles[activeTone].container}`}
-            >
-              <ActiveIcon className="size-6 shrink-0" aria-hidden="true" />
-              <p className="text-lg font-medium">{result}</p>
+            <div aria-live="polite" aria-atomic="true" role="status">
+              {result && ResultIcon && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-5 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100">
+                  <div className="flex items-start gap-3 sm:gap-4">
+                    <ResultIcon
+                      className="mt-1 size-6 shrink-0 text-emerald-600 dark:text-emerald-400 sm:size-8"
+                      aria-hidden="true"
+                    />
+                    <p className="min-w-0 break-words text-2xl font-semibold leading-snug tabular-nums sm:text-3xl">
+                      <span className="block text-lg font-medium text-emerald-800/80 dark:text-emerald-200/80">
+                        {result.input} {unitLabels[result.from]} ={" "}
+                      </span>
+                      <span className="block text-3xl font-bold leading-tight tracking-tight text-emerald-700 dark:text-emerald-300 sm:text-4xl md:text-5xl">
+                        {result.formatted} {unitLabels[result.to]}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </div>
+        </form>
       </CardContent>
     </Card>
   )
