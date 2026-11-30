@@ -1,0 +1,61 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"color-ground","type":"color","label":"Background","default":"#F4F7FC"},
+    {"id":"color-ink","type":"color","label":"Text","default":"#151A26"},
+    {"id":"color-accent","type":"color","label":"Accent","default":"#0A54DD"},
+    {"id":"color-result","type":"color","label":"Result green","default":"#047857"},
+    {"id":"font-display","type":"string","label":"Display font","default":"Inter"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--color-ground); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: var(--font-display), sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="60"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="kitchen"
+        data-composition-id="kitchen"
+        data-composition-src="compositions/kitchen.html"
+        data-start="0"
+        data-duration="60"
+        data-track-kind="graphics"
+        data-track-index="0"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+
+      <audio id="sfx-counter" class="clip" data-start="4.8" data-duration="0.37" data-track-index="1" data-volume="0.5" src="assets/audio/click-soft.mp3"></audio>
+      <audio id="sfx-typing" class="clip" data-start="11.2" data-duration="1.5" data-track-index="1" data-volume="0.55" src="assets/audio/typing.mp3"></audio>
+      <audio id="sfx-select-from" class="clip" data-start="18.25" data-duration="0.37" data-track-index="1" data-volume="0.6" src="assets/audio/click.mp3"></audio>
+      <audio id="sfx-select-to" class="clip" data-start="24.25" data-duration="0.37" data-track-index="1" data-volume="0.6" src="assets/audio/click.mp3"></audio>
+      <audio id="sfx-riser" class="clip" data-start="21.2" data-duration="10.03" data-track-index="2" data-volume="0.12" data-fade-out="1.2" src="assets/audio/riser.mp3"></audio>
+      <audio id="sfx-convert" class="clip" data-start="31.0" data-duration="0.37" data-track-index="1" data-volume="0.65" src="assets/audio/click.mp3"></audio>
+      <audio id="sfx-result" class="clip" data-start="31.25" data-duration="0.72" data-track-index="3" data-volume="0.8" src="assets/audio/pop.mp3"></audio>
+      <audio id="sfx-change" class="clip" data-start="45.5" data-duration="0.37" data-track-index="1" data-volume="0.6" src="assets/audio/click.mp3"></audio>
+      <audio id="sfx-convert-2" class="clip" data-start="50.5" data-duration="0.37" data-track-index="1" data-volume="0.65" src="assets/audio/click.mp3"></audio>
+      <audio id="sfx-result-2" class="clip" data-start="50.75" data-duration="0.72" data-track-index="3" data-volume="0.8" src="assets/audio/pop.mp3"></audio>
+      <audio id="sfx-lift" class="clip" data-start="53.0" data-duration="0.57" data-track-index="1" data-volume="0.35" src="assets/audio/whoosh-short.mp3"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+      window.__timelines["main"].seek(0);
+    </script>
+  </body>
+</html>

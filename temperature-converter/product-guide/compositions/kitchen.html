@@ -1,0 +1,331 @@
+<!doctype html>
+<template>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: var(--font-display, Inter), sans-serif;
+      background: var(--color-ground, #F4F7FC);
+    }
+    .daylight {
+      position: absolute;
+      left: -260px;
+      top: -320px;
+      width: 1500px;
+      height: 1300px;
+      background: radial-gradient(circle, rgba(251,146,60,0.18) 0%, rgba(251,146,60,0) 62%);
+      pointer-events: none;
+    }
+    .counter {
+      position: absolute;
+      left: 0;
+      top: 720px;
+      width: 1920px;
+      height: 360px;
+      background: #E9E5DC;
+      border-top: 1px solid #DCE2EC;
+    }
+    .mug { position: absolute; left: 840px; top: 838px; width: 180px; height: 132px; }
+    .mug-body { position: absolute; left: 0; top: 0; width: 132px; height: 132px; border-radius: 12px 12px 26px 26px; background: #FFFFFF; box-shadow: inset -14px 0 0 rgba(21,26,38,0.06), 0 10px 18px rgba(21,26,38,0.16); }
+    .mug-handle { position: absolute; left: 122px; top: 30px; width: 52px; height: 66px; border: 12px solid #FFFFFF; border-left: 0; border-radius: 0 34px 34px 0; }
+    .mug-coffee { position: absolute; left: 10px; top: 10px; width: 112px; height: 16px; border-radius: 50%; background: #6B4A32; }
+    .camera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+
+    /* The recipe card: a printed paper prop, not a diagram. */
+    .recipe {
+      position: absolute;
+      left: 200px;
+      top: 140px;
+      width: 600px;
+      height: 780px;
+    }
+    .recipe-paper {
+      position: absolute;
+      inset: 0;
+      background: #FFFDF8;
+      border: 2px solid #E8E0D2;
+      border-radius: 4px;
+      box-shadow: 0 18px 36px rgba(21,26,38,0.18);
+      padding: 56px 52px;
+    }
+    .recipe-title { font-size: 56px; font-weight: 600; line-height: 1.05; color: #151A26; }
+    .recipe-rule { margin-top: 26px; height: 2px; background: #E8E0D2; }
+    .recipe-bake { margin-top: 60px; font-size: 34px; font-weight: 400; color: #4C5666; }
+    .recipe-temp { margin-top: 8px; font-size: 104px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: #151A26; }
+    .recipe-time { margin-top: 26px; font-size: 34px; font-weight: 400; color: #4C5666; }
+    .recipe-note { position: absolute; left: 52px; bottom: 48px; font-size: 28px; color: #8A7C68; }
+
+    /* Phone and the real converter UI, rebuilt at measured proportions. */
+    .phone {
+      position: absolute;
+      left: 1060px;
+      top: 110px;
+      width: 600px;
+      height: 860px;
+      border-radius: 46px;
+      background: #151A26;
+      padding: 12px;
+      box-shadow: 0 24px 44px rgba(21,26,38,0.22);
+    }
+    .phone-screen {
+      position: absolute;
+      inset: 12px;
+      border-radius: 36px;
+      background: #FCFCFC;
+      padding: 22px;
+      overflow: hidden;
+    }
+    .app-card {
+      position: absolute;
+      left: 22px;
+      top: 22px;
+      width: 532px;
+      min-height: 470px;
+      padding: 26px;
+      border: 1px solid #DCE2EC;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(10,84,221,0.05) 0%, #FCFCFC 50%, rgba(135,180,255,0.16) 100%);
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10);
+    }
+    .app-title { font-size: 30px; font-weight: 600; line-height: 1.1; color: #0A54DD; }
+    .app-sub { margin-top: 8px; font-size: 24px; font-weight: 400; line-height: 1.2; color: #4C5666; }
+    .app-row { margin-top: 18px; height: 64px; display: flex; gap: 9px; align-items: center; }
+    .field {
+      height: 64px;
+      border: 1px solid #C7D2E8;
+      border-radius: 8px;
+      background: #E7EFFB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 500;
+      color: #4C5666;
+      overflow: hidden;
+    }
+    .field-value { width: 118px; font-weight: 600; }
+    .field-unit { width: 165px; }
+    .field .chosen { color: #151A26; font-weight: 600; }
+    .convert {
+      margin-top: 20px;
+      height: 64px;
+      width: 480px;
+      border-radius: 8px;
+      background: #6379A6;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 600;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.10);
+    }
+    .hint {
+      position: absolute;
+      left: 26px;
+      top: 322px;
+      width: 480px;
+      font-size: 22px;
+      line-height: 1.25;
+      color: #4C5666;
+    }
+    .result {
+      position: absolute;
+      left: 26px;
+      top: 372px;
+      width: 480px;
+      min-height: 150px;
+      padding: 20px 18px;
+      border: 1px solid #A7F3D0;
+      border-radius: 8px;
+      background: #ECFDF5;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .result-icon { width: 38px; height: 38px; flex: none; fill: none; stroke: #047857; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .result-from { font-size: 28px; font-weight: 500; color: #065F46; line-height: 1.2; }
+    .result-to { margin-top: 6px; font-size: 42px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; color: #047857; }
+
+    /* Typewriter, adapted from the registry component for the product's input. */
+    .hf-catalog-typewriter { color: #151A26; font-family: var(--font-display, Inter), sans-serif; display: inline-flex; align-items: center; gap: 3px; font-weight: 600; font-size: 28px; }
+    .hf-catalog-typewriter span { display: inline-block; max-width: calc(var(--hf-type-progress, 1) * 100%); overflow: hidden; white-space: nowrap; }
+    .hf-catalog-typewriter i { display: block; width: 3px; height: 28px; border-radius: 999px; background: #0A54DD; opacity: var(--hf-caret-opacity, 1); }
+
+    /* Actor cursor, adapted from registry oversized-cursor: real targets, no fake pill. */
+    .cursor { position: absolute; left: 0; top: 0; width: 64px; height: 64px; filter: drop-shadow(0 5px 7px rgba(0,0,0,0.3)); }
+    .cursor svg { display: block; width: 100%; height: 100%; fill: #FFFFFF; stroke: #141414; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+
+    .claim { position: absolute; left: 200px; top: 1000px; width: 1500px; font-size: 48px; font-weight: 600; letter-spacing: -0.02em; color: #151A26; }
+    .end-card { position: absolute; left: 200px; top: 380px; width: 1520px; }
+    .end-title { font-size: 76px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: #0A54DD; }
+    .end-rule { margin-top: 22px; height: 3px; width: 0; background: #0A54DD; }
+    .end-line { margin-top: 26px; font-size: 44px; font-weight: 400; color: #151A26; }
+  </style>
+
+  <div id="root" data-composition-id="kitchen" data-width="1920" data-height="1080">
+    <div class="daylight" data-layout-ignore></div>
+    <div class="counter" data-layout-ignore></div>
+    <div id="mug" class="mug clip" data-start="2" data-duration="51" data-track-index="0" data-layout-ignore>
+      <div id="mug-inner"><div class="mug-body"></div><div class="mug-handle"></div><div class="mug-coffee"></div></div>
+    </div>
+
+    <div class="camera" data-layout-allow-overflow>
+      <div id="recipe" class="recipe clip" data-start="0" data-duration="53" data-track-index="0">
+        <div id="recipe-paper" class="recipe-paper">
+          <div class="recipe-title">Cookie Recipe</div>
+          <div class="recipe-rule"></div>
+          <div class="recipe-bake">Bake at</div>
+          <div class="recipe-temp">350 °F</div>
+          <div class="recipe-time">for 12 minutes</div>
+          <div class="recipe-note">Makes 24 cookies</div>
+        </div>
+      </div>
+
+      <div id="phone" class="phone clip" data-start="0" data-duration="60" data-track-index="1">
+        <div id="phone-inner" class="phone-screen">
+          <div class="app-card">
+            <div class="app-title">Temperature Converter</div>
+            <div class="app-sub" data-layout-ignore>Enter the temperature, select units and submit</div>
+            <div class="app-row">
+              <div id="value-field" class="field field-value">
+                <div id="value-type" class="hf-catalog-typewriter"><span>350</span><i></i></div>
+              </div>
+              <div id="from-field" class="field field-unit"><span id="from-label">From Unit</span></div>
+              <div id="to-field" class="field field-unit"><span id="to-label">To Unit</span></div>
+            </div>
+            <div id="convert" class="convert"><span>Convert</span></div>
+            <div id="hint" class="hint clip" data-start="7.8" data-duration="52.2" data-track-index="2" data-layout-ignore>To convert, add a value, a source unit and a target unit.</div>
+
+            <div id="result-1" class="result clip" data-start="31.2" data-duration="14.4" data-track-index="3">
+              <svg class="result-icon" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="100" d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"/><path pathLength="100" d="M12 9v6"/></svg>
+              <div>
+                <div class="result-from">350 Fahrenheit =</div>
+                <div class="result-to">176.7 Celsius</div>
+              </div>
+            </div>
+            <div id="result-2" class="result clip" data-start="50.7" data-duration="9.3" data-track-index="3">
+              <svg class="result-icon" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="100" d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"/><path pathLength="100" d="M12 9v6"/></svg>
+              <div>
+                <div class="result-from">350 Fahrenheit =</div>
+                <div class="result-to">449.8 Kelvin</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cursor" class="cursor clip" data-start="8.4" data-duration="45" data-track-index="4" data-layout-ignore aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 L5 19 L9 15 L12 22 L15 20.5 L11.5 14 L18 14 Z" /></svg>
+      </div>
+
+      <div id="claim" class="claim clip" data-start="35" data-duration="18" data-track-index="5" data-hold>
+        <span id="claim-text">One value. Three units. One answer.</span>
+      </div>
+
+      <div id="end-card" class="end-card clip" data-start="53" data-duration="7" data-track-index="5">
+        <div id="end-inner">
+          <div class="end-title">Temperature Converter</div>
+          <div id="end-rule" class="end-rule"></div>
+          <div class="end-line">Enter a value. Pick two units. Read the answer.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      var tl = gsap.timeline({ paused: true });
+      var cursor = document.getElementById("cursor");
+      var valueType = document.getElementById("value-type");
+      var caret = valueType.querySelector("i");
+
+      // One continuous push across the counter, then back out for the claim.
+      tl.fromTo(".camera", { scale: 1 }, { scale: 1.03, duration: 0.9, ease: "power2.inOut" }, 5.1);
+      tl.to(".camera", { scale: 1, duration: 0.9, ease: "power2.inOut" }, 35.2);
+
+      // Frame 0 already carries the recipe; the mug arrives as a real prop.
+      tl.fromTo("#recipe-paper", { y: 10, opacity: 1, filter: "blur(2px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.36, ease: "power4.out" }, 0);
+      tl.fromTo("#mug-inner", { x: -90, opacity: 0 }, { x: 0, opacity: 1, duration: 0.42, ease: "power3.out" }, 2.0);
+      tl.fromTo("#phone", { y: 130, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, 4.6);
+      tl.fromTo("#hint", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 7.8);
+      tl.set("#hint", { textContent: "To convert, add a source unit and a target unit." }, 11);
+      tl.set("#hint", { textContent: "To convert, add a target unit." }, 18);
+      tl.set("#hint", { textContent: "Ready to convert — press Enter or Convert." }, 24);
+
+      // The typed value, carried by the registry typewriter primitive.
+      tl.fromTo(valueType, { "--hf-type-progress": 0 }, { "--hf-type-progress": 1, duration: 1.2, ease: "steps(28)" }, 11.2);
+      tl.to(caret, { opacity: 0.2, duration: 0.24, repeat: 5, yoyo: true, ease: "none" }, 11.3);
+      tl.set(caret, { opacity: 0 }, 12.85);
+      tl.to("#value-field", { borderColor: "#0A54DD", duration: 0.25, ease: "power2.out" }, 13.2);
+      tl.to("#value-field", { borderColor: "#C7D2E8", duration: 0.25, ease: "power2.in" }, 18.0);
+
+      // Unit selection uses the product's own three labels.
+      tl.set("#from-label", { textContent: "Fahrenheit" }, 18.25);
+      tl.set("#from-label", { attr: { class: "chosen" } }, 18.25);
+      tl.to("#from-field", { borderColor: "#0A54DD", duration: 0.25, ease: "power2.out" }, 19.0);
+      tl.to("#from-field", { borderColor: "#C7D2E8", duration: 0.25, ease: "power2.in" }, 23.8);
+      tl.set("#to-label", { textContent: "Celsius" }, 24.25);
+      tl.set("#to-label", { attr: { class: "chosen" } }, 24.25);
+      tl.to("#to-field", { borderColor: "#0A54DD", duration: 0.25, ease: "power2.out" }, 23.6);
+      tl.to("#to-field", { borderColor: "#C7D2E8", duration: 0.25, ease: "power2.in" }, 29.0);
+      tl.fromTo("#to-label", { scale: 1 }, { scale: 1.08, duration: 0.18, ease: "power2.out" }, 26.4);
+      tl.to("#to-label", { scale: 1, duration: 0.22, ease: "power2.inOut" }, 26.6);
+      tl.to("#convert", { backgroundColor: "#0A54DD", duration: 0.28, ease: "power2.out" }, 24.35);
+      tl.fromTo("#convert span", { scale: 1 }, { scale: 1.04, duration: 0.12, ease: "power2.in" }, 31.0);
+      tl.to("#convert span", { scale: 1, duration: 0.22, ease: "power2.out" }, 31.12);
+
+      // Result lands one frame after the click, with the green line as hero.
+      tl.fromTo("#result-1", { y: 14, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.32, ease: "power4.out" }, 31.25);
+      tl.fromTo("#result-1 .result-icon path", { strokeDasharray: 100, strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 31.6);
+      tl.fromTo("#result-2", { y: 14, opacity: 0, filter: "blur(6px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.32, ease: "power4.out" }, 50.75);
+      tl.fromTo("#result-2 .result-icon path", { strokeDasharray: 100, strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }, 51.1);
+
+      // Change the target unit: the previous answer clears, as the product does.
+      tl.set("#to-label", { textContent: "Kelvin" }, 45.5);
+      tl.to("#to-field", { borderColor: "#0A54DD", duration: 0.25, ease: "power2.out" }, 45.6);
+      tl.to("#to-field", { borderColor: "#C7D2E8", duration: 0.25, ease: "power2.in" }, 48.2);
+
+      // Cursor enters from off-stage and visits the real controls in order.
+      gsap.set(cursor, { xPercent: -20.83, yPercent: -12.5, transformOrigin: "20.83% 12.5%", x: 900, y: 1240, scale: 1 });
+      function press(at, x, y, restY) {
+        tl.to(cursor, { scale: 0.9, duration: 0.1, ease: "power2.in" }, at);
+        tl.to(cursor, { scale: 1, duration: 0.22, ease: "power2.out" }, at + 0.1);
+        tl.to(cursor, { x: x + 24, y: restY, duration: 0.3, ease: "power2.inOut" }, at + 0.18);
+      }
+      function visit(at, x, y, pressAt, restY) {
+        tl.to(cursor, { x: x, y: y, duration: 0.45, ease: "power3.out" }, at);
+        press(pressAt, x, y, restY);
+      }
+      tl.to(cursor, { x: 1110, y: 520, duration: 1.2, ease: "power2.out" }, 8.5);
+      visit(10.55, 1179, 280, 11.0, 410);
+      visit(17.85, 1330, 280, 18.25, 410);
+      visit(23.85, 1504, 280, 24.25, 410);
+      tl.to(cursor, { x: 1360, y: 364, duration: 0.45, ease: "power3.out" }, 29.0);
+      tl.to(cursor, { x: 1384, y: 470, duration: 0.3, ease: "power2.inOut" }, 29.55);
+      tl.to(cursor, { x: 1360, y: 364, duration: 0.28, ease: "power2.inOut" }, 30.45);
+      press(31.0, 1360, 364, 470);
+      tl.to(cursor, { x: 1840, y: 1240, duration: 0.4, ease: "power2.in" }, 34.6);
+      visit(45.05, 1504, 280, 45.5, 410);
+      tl.to(cursor, { x: 1360, y: 364, duration: 0.45, ease: "power3.out" }, 48.4);
+      tl.to(cursor, { x: 1384, y: 470, duration: 0.3, ease: "power2.inOut" }, 48.95);
+      tl.to(cursor, { x: 1360, y: 364, duration: 0.28, ease: "power2.inOut" }, 49.85);
+      press(50.5, 1360, 364, 470);
+      tl.to(cursor, { x: 1840, y: 1240, duration: 0.4, ease: "power2.in" }, 52.4);
+
+      // Claim and end card: land dead still, then hold.
+      tl.fromTo("#claim-text", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 35.2);
+      tl.to("#claim-text", { opacity: 0, filter: "blur(6px)", duration: 0.18, ease: "power2.in" }, 52.7);
+      tl.fromTo("#end-inner", { y: 28, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.42, ease: "power4.out" }, 53.1);
+      tl.fromTo("#end-rule", { width: 0 }, { width: 640, duration: 0.5, ease: "power3.inOut" }, 55.0);
+      tl.to("#end-inner", { opacity: 0, duration: 1.5, ease: "power2.in" }, 58.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["kitchen"] = tl;
+      tl.seek(0);
+    })();
+  </script>
+</template>

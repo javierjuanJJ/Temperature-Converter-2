@@ -1,0 +1,16 @@
+[a] Skip to main content
+[div] Temperature Converter
+[div] Enter the temperature, select units and submit
+[label] Temperature value
+[label] From unit
+[span] From Unit
+[option] Fahrenheit
+[option] Celsius
+[option] Kelvin
+[label] To unit
+[span] To Unit
+[option] Fahrenheit
+[option] Celsius
+[option] Kelvin
+[button] Convert
+[p] To convert, add a value, a source unit and a target unit.

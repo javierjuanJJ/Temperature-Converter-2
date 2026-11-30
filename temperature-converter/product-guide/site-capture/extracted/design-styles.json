@@ -1,0 +1,126 @@
+{
+  "typography": [
+    {
+      "role": "label",
+      "fontFamily": "-apple-system",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "24px",
+      "letterSpacing": "normal",
+      "color": "oklch(0.22 0.025 265)",
+      "sampleText": "Temperature value"
+    },
+    {
+      "role": "body",
+      "fontFamily": "-apple-system",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "lineHeight": "20px",
+      "letterSpacing": "normal",
+      "color": "oklch(0.45 0.03 262)",
+      "sampleText": "To convert, add a value, a source unit and a target unit."
+    }
+  ],
+  "spacing": {
+    "observed": [
+      6,
+      8,
+      12,
+      16,
+      24,
+      32
+    ],
+    "baseUnit": 8
+  },
+  "radius": [
+    "8px"
+  ],
+  "shadows": [
+    {
+      "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px",
+      "count": 2
+    },
+    {
+      "value": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px",
+      "count": 2
+    }
+  ],
+  "buttons": [
+    {
+      "label": "From Unit",
+      "background": "oklab(0.95 -0.00278346 -0.0198054 / 0.5)",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "oklch(0.45 0.03 262)",
+      "padding": "8px 12px",
+      "borderRadius": "8px",
+      "border": "1px solid oklch(0.91 0.015 262)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px",
+      "fontSize": "18px",
+      "fontWeight": "500",
+      "height": "36px"
+    },
+    {
+      "label": "Convert",
+      "background": "oklch(0.5 0.22 262)",
+      "backgroundImage": "",
+      "backdropFilter": "",
+      "color": "oklch(0.99 0 0)",
+      "padding": "8px 32px",
+      "borderRadius": "8px",
+      "border": "0px solid oklch(0.91 0.015 262)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px",
+      "fontSize": "18px",
+      "fontWeight": "600",
+      "height": "56px"
+    }
+  ],
+  "cards": [
+    {
+      "label": "card",
+      "background": "transparent",
+      "backgroundImage": "linear-gradient(to right bottom, oklab(0.5 -0.0306181 -0.217859 / 0.05) 0%, oklch(1 0 0) 50%, oklab(0.94 -0.017101 -0.0469846 / 0.3) 100%)",
+      "backdropFilter": "",
+      "color": "oklch(0.22 0.025 265)",
+      "padding": "24px 0px",
+      "borderRadius": "14px",
+      "border": "1px solid oklch(0.91 0.015 262)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "height": "328px"
+    }
+  ],
+  "nav": {
+    "label": "navigation",
+    "background": "transparent",
+    "backgroundImage": "",
+    "backdropFilter": "",
+    "color": "oklch(0.22 0.025 265)",
+    "padding": "0px 24px",
+    "borderRadius": "0px",
+    "border": "0px solid oklch(0.91 0.015 262)",
+    "boxShadow": "none",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "height": "70px"
+  },
+  "chips": [],
+  "statCells": [],
+  "tabs": [],
+  "backgrounds": [
+    {
+      "value": "radial-gradient(at 100% 100%, rgba(251, 146, 60, 0.12), rgba(0, 0, 0, 0) 55%)",
+      "area": 2073600
+    },
+    {
+      "value": "radial-gradient(at 50% 0%, rgba(99, 102, 241, 0.14), rgba(0, 0, 0, 0) 55%)",
+      "area": 2073600
+    },
+    {
+      "value": "linear-gradient(to right bottom, oklab(0.5 -0.0306181 -0.217859 / 0.05) 0%, oklch(1 0 0) 50%, oklab(0.94 -0.017101 -0.0469846 / 0.3) 100%)",
+      "area": 220416
+    }
+  ],
+  "glass": []
+}
